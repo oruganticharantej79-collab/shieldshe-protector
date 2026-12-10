@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7c245f">
+<meta name="description" content="ShieldShe Protector: personal safety tools, voice fake call, trusted contacts, live location sharing and nearby public facilities.">
+<title>ShieldShe Protector | Safety tools, wherever you go</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brandmark">S</div>
+  <div>
+    <div class="brand">ShieldShe <span>Protector</span></div>
+    <div class="tagline">Safety tools, wherever you go</div>
+  </div>
+  <button class="install hidden" id="installBtn" type="button">Install app</button>
+  <button class="account-btn" id="accountBtn" type="button">Sign in</button>
+</header>
+
+<main>
+  <section class="welcome">
+    <p class="eyebrow">YOUR PERSONAL SAFETY COMPANION</p>
+    <h1>Your safety.<br>Your <span>choices.</span></h1>
+    <p class="sub">Quick access to check-ins, a voice-enabled simulated call, live location sharing and nearby public help.</p>
+    <div class="statusline"><span class="dot" id="statusDot"></span><span id="locationStatus">Location not shared</span></div>
+  </section>
+
+  <section class="sos-panel">
+    <p class="eyebrow light">NEED HELP?</p>
+    <h2>Emergency SOS</h2>
+    <p>Send an alert with your live location to your trusted contacts.</p>
+    <button class="sos-button" id="sosBtn" type="button"><span>SOS</span><small>GET HELP</small></button>
+    <p class="fineprint">If you are in immediate danger in India, call 112 directly. ShieldShe prepares the message; you stay in control of sending it.</p>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <div><p class="eyebrow">QUICK ACTIONS</p><h2>What do you need?</h2></div>
+    </div>
+    <div class="action-grid">
+      <div class="action-card"><div class="action-icon pink">☎</div><h3>Voice fake call</h3><p>Play a simulated incoming call with spoken dialogue.</p><button class="button primary" id="fakeCallBtn" type="button">Start fake call</button></div>
+      <div class="action-card"><div class="action-icon purple">⌖</div><h3>Find nearby help</h3><p>Look for mapped hospitals and police stations near you.</p><button class="button primary" id="findHelpBtn" type="button">Find nearby help</button></div>
+      <div class="action-card"><div class="action-icon teal">✓</div><h3>Safety check-in</h3><p>Prepare a check-in message for a trusted person.</p><button class="button primary" id="checkinBtn" type="button">Check in</button></div>
+      <div class="action-card"><div class="action-icon gold">➤</div><h3>Open navigation</h3><p>Open directions in your preferred map service.</p><button class="button primary" id="navBtn" type="button">Open maps</button></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <div><p class="eyebrow">YOUR CIRCLE</p><h2>Trusted contacts</h2></div>
+      <span class="muted" id="contactsStoreNote">Saved on this device</span>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <form id="contactForm" class="contact-form">
+          <label for="contactName">Name</label>
+          <input id="contactName" maxlength="100" placeholder="Contact name" autocomplete="off">
+          <label for="contactPhone">Phone number</label>
+          <input id="contactPhone" type="tel" maxlength="20" placeholder="+91 90000 00000" autocomplete="off">
+          <button class="button primary" type="submit">Add trusted contact</button>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="contacts-list" id="contactsList"></div>
+        <p class="muted" id="contactHint"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <div><p class="eyebrow">SHARE YOUR TRIP</p><h2>Live location sharing</h2></div>
+    </div>
+    <div class="panel">
+      <p class="muted">Share your live location with a trusted contact for up to 30 minutes. They get a private link that stops working when you stop it or it expires.</p>
+      <div class="share-controls">
+        <button class="button primary" id="ssSecureStart" type="button">Start live sharing</button>
+        <button class="button secondary" id="ssSecureStop" type="button" disabled>Stop sharing</button>
+      </div>
+      <p id="ssSecureStatus" class="muted" role="status">Location sharing is stopped.</p>
+      <a id="ssSecureLink" class="text-link" hidden target="_blank" rel="noopener noreferrer">Open location viewer ↗</a>
+      <button class="button secondary" id="ssSecureSMS" type="button" disabled>Share link with a contact</button>
+      <p class="map-note">The SMS opens ready to send; you review it and press Send yourself.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <div><p class="eyebrow">PLAN AHEAD</p><h2>Risk &amp; route notes</h2></div>
+    </div>
+    <div class="panel">
+      <label for="riskLevel">Current situation</label>
+      <select id="riskLevel">
+        <option value="low">Low — I feel comfortable</option>
+        <option value="moderate">Moderate — I feel unsure</option>
+        <option value="high">High — I feel unsafe</option>
+      </select>
+      <div class="risk-advice low" id="riskAdvice"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <div><p class="eyebrow">NEARBY PUBLIC FACILITIES</p><h2>Help around you</h2></div>
+    </div>
+    <div id="map"></div>
+    <div class="places-list" id="placesList"><p class="muted">Tap “Find nearby help” to search for mapped police stations and hospitals.</p></div>
+    <p class="map-note">Map and place data may be incomplete or outdated. Confirm a facility is open before relying on it; ShieldShe does not certify any route or location as safe.</p>
+  </section>
+
+  <section class="privacy">
+    <h2>Use with care</h2>
+    <p>ShieldShe is a safety-support tool, not an emergency-response service. Location sharing works only after your permission. SMS and calls use your device and carrier. Never wait for this app if you need urgent help. <a href="https://112.gov.in" target="_blank" rel="noopener">India emergency number information ↗</a></p>
+  </section>
+</main>
+
+<footer>
+  <span>ShieldShe Protector</span>
+  <span>Free to use · Works offline once installed</span>
+</footer>
+
+<div class="call-overlay hidden" id="callOverlay">
+  <div class="call-card">
+    <div class="call-wave">♫</div>
+    <h2 id="callerName">Mum is calling…</h2>
+    <p id="callSubtitle">Voice simulation is playing on this device.</p>
+    <div class="call-actions">
+      <button class="decline" id="declineCallBtn" type="button">End</button>
+      <button class="answer" id="answerCallBtn" type="button">Answer</button>
+    </div>
+    <p class="map-note">This is a simulation, not a real phone call.</p>
+  </div>
+</div>
+
+<div class="auth-overlay hidden" id="authOverlay">
+  <div class="auth-card" id="authCard">
+    <h2 id="authTitle">Welcome back</h2>
+    <p class="muted">Sign in to sync your trusted contacts and share your live location across devices. You can use everything else without an account.</p>
+    <form id="authForm">
+      <label for="authEmail">Email</label>
+      <input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
+      <label for="authPassword">Password</label>
+      <input id="authPassword" type="password" placeholder="At least 8 characters" autocomplete="current-password" minlength="8" required>
+      <button class="button primary" type="submit" id="authSubmit">Sign in</button>
+    </form>
+    <div class="auth-links">
+      <button class="text-button" id="authToggle" type="button">Create an account</button>
+      <button class="text-button" id="authReset" type="button">Forgot password?</button>
+    </div>
+    <button class="text-button" id="authClose" type="button">Continue without an account</button>
+    <p class="muted" id="authMessage" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="app.js"></script>
+</body>
+</html>
