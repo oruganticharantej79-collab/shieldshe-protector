@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "ShieldShe Protector",
+  "short_name": "ShieldShe",
+  "description": "Personal safety tools, voice fake call, trusted contacts, live location sharing and nearby public facilities.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fbf5fa",
+  "theme_color": "#7c245f",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
