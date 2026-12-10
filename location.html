@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7c245f">
+<meta name="robots" content="noindex">
+<title>Shared live location · ShieldShe Protector</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+body{margin:0;background:#fbf5fa;color:#261b2b;font-family:Arial,sans-serif;line-height:1.5}
+header{display:flex;align-items:center;gap:10px;padding:14px 18px;background:#fff;border-bottom:1px solid #eee4ed}
+.mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#a53d80,#5f1c50);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px}
+.brand{font-weight:800;font-size:15px}
+.brand span{color:#7c245f}
+main{max-width:720px;margin:0 auto;padding:24px 18px}
+h1{font-size:22px;margin:0 0 6px}
+.status{font-size:13px;color:#776b7b;margin:0 0 14px}
+#map{height:380px;border-radius:18px;border:1px solid #eee4ed;background:#f5f0f4}
+.err{background:#fff0f0;border:1px solid #f2cccc;color:#9a2d2d;border-radius:12px;padding:16px;font-size:13px}
+.note{font-size:11px;color:#776b7b;margin-top:12px}
+.btn{display:inline-block;border:0;border-radius:10px;background:#7c245f;color:#fff;padding:10px 16px;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">S</div>
+  <div class="brand">ShieldShe <span>Protector</span></div>
+</header>
+<main>
+  <h1>Shared live location</h1>
+  <p class="status" id="status">Checking this share link…</p>
+  <div id="content">
+    <div id="map"></div>
+    <p class="note">This page updates automatically while the share is active. The link stops working when the person stops sharing or it expires.</p>
+    <p><a class="btn" id="gmaps" target="_blank" rel="noopener" hidden>Open in Google Maps ↗</a></p>
+  </div>
+</main>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const SUPABASE_URL = "https://gngbalmgyxuihqhwdwlz.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_CG23vgMDOEBAQe2xQp5BbA_3xOw1fuS";
+const token = new URLSearchParams(location.search).get("token");
+const statusEl = document.getElementById("status");
+const contentEl = document.getElementById("content");
+let map, marker, timer;
+
+function fail(message) {
+  clearInterval(timer);
+  statusEl.textContent = "This link is no longer active.";
+  contentEl.innerHTML = '<div class="err"><strong>Location share unavailable</strong><br>' + message + '</div>';
+}
+
+async function poll() {
+  const { data, error } = await supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+    .functions.invoke("get-location-share", { body: { token } });
+  if (error || !data || !data.success) {
+    fail(data && data.error || (error && error.message) || "The share has expired or was stopped.");
+    return;
+  }
+  statusEl.textContent = "Last updated " + new Date().toLocaleTimeString() + (data.expiresAt ? " · expires " + new Date(data.expiresAt).toLocaleTimeString() : "");
+  if (!map) {
+    map = L.map("map").setView([data.latitude, data.longitude], 15);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" }).addTo(map);
+    marker = L.circleMarker([data.latitude, data.longitude], { radius: 9, color: "#fff", weight: 3, fillColor: "#8d2869", fillOpacity: 1 }).addTo(map).bindPopup("Shared location");
+  } else {
+    marker.setLatLng([data.latitude, data.longitude]);
+    map.panTo([data.latitude, data.longitude]);
+  }
+  const g = document.getElementById("gmaps");
+  g.href = "https://www.google.com/maps?q=" + data.latitude + "," + data.longitude;
+  g.hidden = false;
+}
+
+if (!token) {
+  fail("No share token was provided in the link.");
+} else {
+  poll();
+  timer = setInterval(poll, 10000);
+}
+</script>
+</body>
+</html>
